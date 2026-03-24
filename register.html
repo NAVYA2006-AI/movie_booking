@@ -1,0 +1,264 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register form</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Poppins",sans-serif;
+}
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+background:url(reg2.jpg) no-repeat;
+background-size:cover;
+background-position:center;
+}
+
+.wrapper{
+width:460px;
+background-color:transparent;
+border:2px solid rgba(255,255,255,0.2);
+backdrop-filter:blur(10px);
+color:white;
+border-radius:12px;
+padding:30px 40px;
+}
+
+.wrapper h1{
+font-size:36px;
+text-align:center;
+}
+
+.wrapper .inputbox{
+width:100%;
+height:50px;
+margin:25px 0;
+}
+
+.inputbox input{
+width:100%;
+height:100%;
+background-color:transparent;
+border:none;
+outline:none;
+border:2px solid rgba(255,255,255,0.2);
+border-radius:40px;
+font-size:16px;
+color:white;
+padding:20px;
+}
+
+.inputbox input::placeholder{
+color:white;
+}
+
+.showpass{
+font-size:14px;
+margin-bottom:10px;
+}
+
+.showpass input{
+margin-right:5px;
+}
+
+.error{
+color:#ff4d4d;
+font-size:13px;
+margin-bottom:10px;
+}
+
+.wrapper .btn{
+width:100%;
+height:45px;
+background-color:white;
+border:none;
+outline:none;
+border-radius:40px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+cursor:pointer;
+color:black;
+font-weight:600;
+}
+
+.wrapper .register{
+font-size:14.5px;
+text-align:center;
+margin:20px 0 15px;
+}
+
+.register p a{
+color:white;
+text-decoration:none;
+font-weight:600;
+}
+
+.register p a:hover{
+text-decoration:underline;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="wrapper">
+
+<h1>MOVIE BOOKING</h1>
+<h2 style="text-align:center;">Register</h2>
+
+<form id="registerForm">
+
+<!-- Username -->
+
+<div class="inputbox">
+<input type="text" id="username" placeholder="Username">
+</div>
+
+<div id="usernameError" class="error"></div>
+
+<!-- Email -->
+
+<div class="inputbox">
+<input type="email" id="email" placeholder="Email">
+</div>
+
+<div id="emailError" class="error"></div>
+
+<!-- Password -->
+
+<div class="inputbox">
+<input type="password" id="password" placeholder="Password">
+</div>
+
+<div class="showpass">
+<input type="checkbox" onclick="togglePassword()"> Show Password
+</div>
+
+<div id="passwordError" class="error"></div>
+
+<button type="submit" class="btn">Register</button>
+
+<div class="register">
+<p>Already have an existing account? <a href="login.html">Login</a></p>
+</div>
+
+</form>
+</div>
+
+
+<script>
+
+function togglePassword(){
+let pass=document.getElementById("password");
+
+if(pass.type==="password"){
+pass.type="text";
+}
+else{
+pass.type="password";
+}
+}
+
+
+document.getElementById("registerForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+let username=document.getElementById("username").value;
+let email=document.getElementById("email").value;
+let password=document.getElementById("password").value;
+
+let usernameError=document.getElementById("usernameError");
+let emailError=document.getElementById("emailError");
+let passwordError=document.getElementById("passwordError");
+
+usernameError.innerHTML="";
+emailError.innerHTML="";
+passwordError.innerHTML="";
+
+let valid=true;
+
+
+/* Username validation */
+
+if(username===""){
+usernameError.innerHTML="Username is required";
+valid=false;
+}
+
+
+/* Email validation */
+
+if(email===""){
+emailError.innerHTML="Email is required";
+valid=false;
+}
+
+
+/* Password validation */
+
+if(password.length<8){
+passwordError.innerHTML="Password must be at least 8 characters";
+valid=false;
+}
+
+else if(!/[A-Z]/.test(password)){
+passwordError.innerHTML="Password must include one uppercase letter";
+valid=false;
+}
+
+else if(!/[a-z]/.test(password)){
+passwordError.innerHTML="Password must include one lowercase letter";
+valid=false;
+}
+
+else if(!/[0-9]/.test(password)){
+passwordError.innerHTML="Password must include one digit";
+valid=false;
+}
+
+else if(!/[!@#$%^&*(),.?\":{}|<>]/.test(password)){
+passwordError.innerHTML="Password must include one special character";
+valid=false;
+}
+
+
+/* ONLY IF VALID -> send data to backend */
+
+if(valid){
+
+fetch("http://localhost:5000/register",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+username:username,
+email:email,
+password:password
+})
+})
+.then(res=>res.json())
+.then(data=>{
+alert(data.message);
+window.location.href="login.html";
+});
+
+}
+
+});
+</script>
+
+</body>
+</html>
+
